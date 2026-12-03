@@ -1,0 +1,43 @@
+{
+  "nodes": [
+    {
+      "id": "plan-architecture",
+      "description": "Audit CarbonSched-FL architecture and non-IID Switchable BatchNorm invariants",
+      "prompt": "Inspect fl_core/ and scheduler/ and confirm width-aware BN and webhook routing contracts.",
+      "agent": {
+        "role": "Architect",
+        "agent_name": "architect",
+        "model": "opus"
+      },
+      "workspace_dir": "."
+    },
+    {
+      "id": "verify-fl-core",
+      "description": "Syntax and import verification for fl_core and experiments",
+      "prompt": "Ensure all FL core modules and baselines compile cleanly.",
+      "agent": {
+        "role": "PyTorch Verifier",
+        "agent_name": "pytorch-build-resolver",
+        "model": "sonnet"
+      },
+      "depends_on": ["plan-architecture"],
+      "verify_commands": [
+        "python -c \"import compileall, pathlib, sys; dirs = ('fl_core', 'experiments', 'carbon_data', 'scheduler'); ok = all(pathlib.Path(d).is_dir() and compileall.compile_dir(d, quiet=1) for d in dirs); sys.exit(0 if ok else 1)\""
+      ],
+      "max_retries": 2,
+      "workspace_dir": "."
+    },
+    {
+      "id": "review-python-and-security",
+      "description": "Parallel Python quality and security review of CarbonSched-FL",
+      "prompt": "Review scheduler webhook, UK Carbon API client, and experiment runner for edge cases.",
+      "agent": {
+        "role": "Reviewer",
+        "agent_name": "python-reviewer",
+        "model": "sonnet"
+      },
+      "depends_on": ["verify-fl-core"],
+      "workspace_dir": "."
+    }
+  ]
+}
